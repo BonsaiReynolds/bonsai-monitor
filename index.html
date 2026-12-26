@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bonsai Controller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      background-color: #173b2b;
+      color: #f5f1e8;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #e8c879;
+      font-size: 32px;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      color: #e8c879;
+      margin-top: 30px;
+    }
+
+    .subtitle {
+      color: #d7e4d8;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background-color: #f8f5ed;
+      color: #26382e;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px auto;
+      max-width: 400px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h3 {
+      color: #a52a32;
+      margin-top: 0;
+    }
+
+    .reading {
+      font-size: 18px;
+      margin: 12px 0;
+    }
+
+    .footer {
+      color: #d7e4d8;
+      margin-top: 35px;
+      font-size: 14px;
+    }
+
+    .ornament {
+      color: #c94b50;
+      font-size: 24px;
+    }
+
+    /* FAMILY SECURITY SCREEN */
+    #securityScreen {
+      position: fixed;
+      inset: 0;
+      background: #173b2b;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    #securityScreen h1 {
+      font-size: 30px;
+    }
+
+    .securityCard {
+      background: #f8f5ed;
+      color: #26382e;
+      padding: 30px;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 85%;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .securityCard h2 {
+      color: #a52a32;
+      margin-top: 10px;
+    }
+
+    .choice {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .robButton {
+      background: #246b45;
+      color: white;
+    }
+
+    .patrickButton {
+      background: #a52a32;
+      color: white;
+    }
+
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    #dashboard {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- FAMILY SECURITY SCREEN -->
+  <div id="securityScreen">
+    <div class="ornament">❄ ❄ ❄</div>
+
+    <div class="securityCard">
+      <h2>🔒 FAMILY SECURITY CHECK 🔒</h2>
+
+      <p style="font-size: 20px;">
+        Before proceeding, please answer:
+      </p>
+
+      <h2>Who is your favorite son-in-law?</h2>
+
+      <button class="choice patrickButton" onclick="checkAnswer('Patrick')">
+        Patrick
+      </button>
+
+      <button class="choice robButton" onclick="checkAnswer('Rob')">
+        Rob
+      </button>
+
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <!-- BONSAI DASHBOARD -->
+  <div id="dashboard">
+    <div class="ornament">❄ ❄ ❄</div>
+
+    <h1>🎄 Bonsai Controller 🎄</h1>
+
+    <p class="subtitle">
+      A little holiday cheer for your growing collection!
+    </p>
+
+    <div class="card">
+      <h3>Environmental Readings</h3>
+
+      <p class="reading">
+        Air Temperature: <span id="airTemp">--</span> °F
+      </p>
+
+      <p class="reading">
+        Humidity: <span id="humidity">--</span> %
+      </p>
+    </div>
+
+    <h2>🌱 Plant Monitoring 🌱</h2>
+
+    <div class="card">
+      <h3>Jacaranda</h3>
+
+      <p class="reading">
+        Soil Temperature: <span id="JacarandaTemp">--</span> °F
+      </p>
+
+      <p class="reading">
+        Soil Moisture: <span id="JacarandaMoisture">--</span> %
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Flame Tree</h3>
+
+      <p class="reading">
+        Soil Temperature: <span id="FlameTreeTemp">--</span> °F
+      </p>
+
+      <p class="reading">
+        Soil Moisture: <span id="FlameTreeMoisture">--</span> %
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>Made with ❤️ and a little Christmas magic</p>
+      <p>Happy Holidays!</p>
+      <div class="ornament">❄ ❄ ❄</div>
+    </div>
+  </div>
+
+  <script>
+    function fetchReadings() {
+      fetch('/readings')
+        .then(response => response.json())
+        .then(data => {
+          // Update environmental readings.
+          document.getElementById("airTemp").innerText = data.airTemp;
+          document.getElementById("humidity").innerText = data.humidity;
+
+          // Update Jacaranda readings.
+          document.getElementById("JacarandaTemp").innerText = data.JacarandaTemp;
+          document.getElementById("JacarandaMoisture").innerText = data.JacarandaMoisture;
+
+          // Update Flame Tree readings.
+          document.getElementById("FlameTreeTemp").innerText = data.FlameTreeTemp;
+          document.getElementById("FlameTreeMoisture").innerText = data.FlameTreeMoisture;
+        })
+        .catch(error => {
+          console.log("Error retrieving sensor readings:", error);
+        });
+    }
+
+    function checkAnswer(answer) {
+      let result = document.getElementById("result");
+
+      if (answer === "Patrick") {
+        result.style.color = "#a52a32";
+
+        result.innerHTML =
+          "❌ INCORRECT!<br><br>" +
+          "OOPS!! Looks like you've pressed the wrong button.<br>" +
+          "Please reconsider your answer.";
+      }
+      else if (answer === "Rob") {
+        result.style.color = "#246b45";
+
+        result.innerHTML =
+          "✅ CORRECT!<br><br>" +
+          "ACCESS GRANTED!<br>" +
+          "Excellent judgment. Welcome!";
+
+        setTimeout(function() {
+          document.getElementById("securityScreen").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+
+          fetchReadings();
+          setInterval(fetchReadings, 3000);
+        }, 2000);
+      }
+    }
+  </script>
+</body>
+</html>
+
