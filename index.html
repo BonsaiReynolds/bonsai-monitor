@@ -221,26 +221,55 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
     
-    function fetchReadings() {
-      fetch('/readings')
-        .then(response => response.json())
-        .then(data => {
-          // Update environmental readings.
-          document.getElementById("airTemp").innerText = data.airTemp;
-          document.getElementById("humidity").innerText = data.humidity;
+    
+async function fetchReadings() {
 
-          // Update Jacaranda readings.
-          document.getElementById("JacarandaTemp").innerText = data.JacarandaTemp;
-          document.getElementById("JacarandaMoisture").innerText = data.JacarandaMoisture;
+  const { data, error } = await supabaseClient
+    .from('latest_sensor_readings')
+    .select('*');
 
-          // Update Flame Tree readings.
-          document.getElementById("FlameTreeTemp").innerText = data.FlameTreeTemp;
-          document.getElementById("FlameTreeMoisture").innerText = data.FlameTreeMoisture;
-        })
-        .catch(error => {
-          console.log("Error retrieving sensor readings:", error);
-        });
+  if (error) {
+    console.error("Error retrieving sensor readings:", error);
+    return;
+  }
+
+  // Update environmental readings.
+  const airTemp = data.find(r => r.sensor_type === "air_temperature");
+  const humidity = data.find(r => r.sensor_type === "humidity");
+
+  if (airTemp) {
+    document.getElementById("airTemp").innerText = airTemp.value;
+  }
+
+  if (humidity) {
+    document.getElementById("humidity").innerText = humidity.value;
+  }
+
+  // Update readings for each plant.
+  data.forEach(reading => {
+
+    const plant = reading.plant_name.replace(/\s+/g, "");
+
+    if (reading.sensor_type === "soil_temperature") {
+      const element = document.getElementById(plant + "Temp");
+
+      if (element) {
+        element.innerText = reading.value;
+      }
     }
+
+    if (reading.sensor_type === "soil_moisture") {
+      const element = document.getElementById(plant + "Moisture");
+
+      if (element) {
+        element.innerText = reading.value;
+      }
+    }
+
+  });
+
+}
+
 
     function checkAnswer(answer) {
       let result = document.getElementById("result");
