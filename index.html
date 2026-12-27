@@ -233,6 +233,10 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
     
+// Dashboard refresh tracking
+const refreshInterval = 300000; // 5 minutes
+let nextUpdateAt = null;
+let lastSuccessfulUpdate = null;
     
 async function fetchReadings() {
 
