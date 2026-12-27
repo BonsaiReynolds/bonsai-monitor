@@ -298,8 +298,9 @@ localStorage.setItem("nextUpdateAt", nextUpdateAt);
     updateCountdown();
 }
 
-    // Update the dashboard countdown every second.
-function updateCountdown() {
+  // Dashboard countdown and refresh controller.
+setInterval(function() {
+
   if (!nextUpdateAt) return;
 
   const remaining = Math.max(0, nextUpdateAt - Date.now());
@@ -310,9 +311,13 @@ function updateCountdown() {
   document.getElementById("countdown").innerText =
     String(minutes).padStart(2, "0") + ":" +
     String(seconds).padStart(2, "0");
-}
 
-setInterval(updateCountdown, 1000); 
+  // Refresh readings when the countdown expires.
+  if (remaining === 0) {
+    fetchReadings();
+  }
+
+}, 1000);
     
     function checkAnswer(answer) {
       let result = document.getElementById("result");
@@ -337,15 +342,13 @@ setInterval(updateCountdown, 1000);
           document.getElementById("securityScreen").style.display = "none";
           document.getElementById("dashboard").style.display = "block";
 
-          if (!nextUpdateAt || Date.now() >= nextUpdateAt) {
+          // Fetch immediately only if no saved schedule exists
+// or the scheduled update is overdue.
+if (!nextUpdateAt || Date.now() >= nextUpdateAt) {
   fetchReadings();
+} else {
+  updateCountdown();
 }
-
-setInterval(function() {
-  if (Date.now() >= nextUpdateAt) {
-    fetchReadings();
-  }
-}, 1000);
         }, 2000);
       }
     }
