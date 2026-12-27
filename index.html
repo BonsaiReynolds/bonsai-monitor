@@ -293,7 +293,22 @@ async function fetchReadings() {
   
 }
 
+    // Update the dashboard countdown every second.
+function updateCountdown() {
+  if (!nextUpdateAt) return;
 
+  const remaining = Math.max(0, nextUpdateAt - Date.now());
+
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  document.getElementById("countdown").innerText =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+setInterval(updateCountdown, 1000); 
+    
     function checkAnswer(answer) {
       let result = document.getElementById("result");
 
