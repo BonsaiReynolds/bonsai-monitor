@@ -234,8 +234,12 @@ const supabaseClient = window.supabase.createClient(
 );
     
 // Dashboard refresh tracking
-const refreshInterval = 300000; // 5 minutes
-let nextUpdateAt = null;
+const refreshInterval = 300000;
+
+// Recover the next scheduled update from the browser.
+let nextUpdateAt =
+  Number(localStorage.getItem("nextUpdateAt")) || null;
+
 let lastSuccessfulUpdate = null;
     
 async function fetchReadings() {
@@ -287,6 +291,7 @@ async function fetchReadings() {
    // Record successful dashboard update.
   lastSuccessfulUpdate = new Date();
   nextUpdateAt = Date.now() + refreshInterval;
+localStorage.setItem("nextUpdateAt", nextUpdateAt);
 
   document.getElementById("lastUpdated").innerText =
     lastSuccessfulUpdate.toLocaleTimeString();
