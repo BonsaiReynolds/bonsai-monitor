@@ -236,12 +236,10 @@ const supabaseClient = window.supabase.createClient(
 // Dashboard refresh tracking
 const refreshInterval = 300000;
 
-// Recover the next scheduled update from the browser.
-let nextUpdateAt =
-  Number(localStorage.getItem("nextUpdateAt")) || null;
-
+let nextUpdateAt = null;
 let lastSuccessfulUpdate = null;
 let isFetching = false;
+let lastFetchAttemptAt = 0;
     
 async function fetchReadings() {
   if (isFetching) return;
@@ -291,14 +289,19 @@ isFetching = true;
 
   });
 
-   // Record successful dashboard update.
-  lastSuccessfulUpdate = new Date();
-  nextUpdateAt = Date.now() + refreshInterval;
-localStorage.setItem("nextUpdateAt", nextUpdateAt);
+ // Record successful dashboard update.
+lastSuccessfulUpdate = new Date();
 
-  document.getElementById("lastUpdated").innerText =
-    lastSuccessfulUpdate.toLocaleTimeString();
-    updateCountdown();
+const newestReading = Math.max(
+  ...data.map(reading => new Date(reading.recorded_at).getTime())
+);
+
+nextUpdateAt = newestReading + refreshInterval;
+
+document.getElementById("lastUpdated").innerText =
+  lastSuccessfulUpdate.toLocaleTimeString();
+
+updateCountdown();
   isFetching = false;
 }
 
@@ -316,11 +319,16 @@ function updateCountdown() {
     String(minutes).padStart(2, "0") + ":" +
     String(seconds).padStart(2, "0");
 
-  // Refresh readings when the countdown expires.
-  if (remaining === 0) {
-    document.getElementById("countdown").innerText = "Updating...";
+ // Refresh readings when the countdown expires.
+// Retry every 15 seconds if new readings haven't arrived.
+if (remaining === 0) {
+  document.getElementById("countdown").innerText = "Waiting for new readings...";
+
+  if (Date.now() - lastFetchAttemptAt >= 15000) {
+    lastFetchAttemptAt = Date.now();
     fetchReadings();
   }
+}
 }
 
 setInterval(updateCountdown, 1000);
