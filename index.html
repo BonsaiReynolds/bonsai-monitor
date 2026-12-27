@@ -241,15 +241,18 @@ let nextUpdateAt =
   Number(localStorage.getItem("nextUpdateAt")) || null;
 
 let lastSuccessfulUpdate = null;
+let isFetching = false;
     
 async function fetchReadings() {
-
+  if (isFetching) return;
+isFetching = true;
   const { data, error } = await supabaseClient
     .from('latest_sensor_readings')
     .select('*');
 
   if (error) {
     console.error("Error retrieving sensor readings:", error);
+    isFetching = false;
     return;
   }
 
@@ -296,10 +299,11 @@ localStorage.setItem("nextUpdateAt", nextUpdateAt);
   document.getElementById("lastUpdated").innerText =
     lastSuccessfulUpdate.toLocaleTimeString();
     updateCountdown();
+  isFetching = false;
 }
 
-  // Dashboard countdown and refresh controller.
-setInterval(function() {
+ // Dashboard countdown and refresh controller.
+function updateCountdown() {
 
   if (!nextUpdateAt) return;
 
@@ -314,10 +318,12 @@ setInterval(function() {
 
   // Refresh readings when the countdown expires.
   if (remaining === 0) {
+    document.getElementById("countdown").innerText = "Updating...";
     fetchReadings();
   }
+}
 
-}, 1000);
+setInterval(updateCountdown, 1000);
     
     function checkAnswer(answer) {
       let result = document.getElementById("result");
