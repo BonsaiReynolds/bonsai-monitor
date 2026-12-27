@@ -284,6 +284,13 @@ async function fetchReadings() {
 
   });
 
+   // Record successful dashboard update.
+  lastSuccessfulUpdate = new Date();
+  nextUpdateAt = Date.now() + refreshInterval;
+
+  document.getElementById("lastUpdated").innerText =
+    lastSuccessfulUpdate.toLocaleTimeString();
+  
 }
 
 
