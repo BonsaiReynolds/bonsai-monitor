@@ -337,8 +337,15 @@ setInterval(updateCountdown, 1000);
           document.getElementById("securityScreen").style.display = "none";
           document.getElementById("dashboard").style.display = "block";
 
-          fetchReadings();
-          setInterval(fetchReadings, 300000);
+          if (!nextUpdateAt || Date.now() >= nextUpdateAt) {
+  fetchReadings();
+}
+
+setInterval(function() {
+  if (Date.now() >= nextUpdateAt) {
+    fetchReadings();
+  }
+}, 1000);
         }, 2000);
       }
     }
